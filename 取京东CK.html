@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>京东 CK 提取器 · 手机版</title>
+<style>
+  :root{--red:#c62828;--ink:#1f2328;--sub:#6b7280;--line:#e6e8eb;--bg:#f6f7f9;--ok:#1a7f37;--warn:#b45309}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 14px 40px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .num{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  ol,ul{margin:0;padding-left:20px}
+  li{margin:6px 0;font-size:14.5px}
+  code{background:#f1f2f4;border-radius:5px;padding:1px 5px;font-size:13px;word-break:break-all}
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-radius:11px;padding:13px 14px;font-size:15.5px;font-weight:600;background:var(--red);color:#fff;margin-top:10px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn:active{transform:scale(.99)}
+  .codebox{background:#fbfbfc;border:1px dashed #d6d9dd;border-radius:10px;padding:10px;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#33383d;max-height:120px;overflow:auto;word-break:break-all}
+  textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:11px;padding:11px;font:13px/1.6 ui-monospace,Consolas,monospace;resize:vertical;background:#fbfbfc}
+  .out{background:#f7fbf8;border:1px solid #cfe8d8;border-radius:11px;padding:11px;font:14px/1.7 ui-monospace,Consolas,monospace;word-break:break-all;color:#14532d;margin-top:10px;display:none}
+  .meta{font-size:13px;color:var(--sub);margin-top:8px}
+  .meta b{color:var(--ink)}
+  .tip{background:#fff8ec;border:1px solid #f3dfb8;color:#7c4a03;border-radius:11px;padding:11px 12px;font-size:13.5px;line-height:1.6}
+  .tip.red{background:#fdf1f1;border-color:#f2c9c9;color:#8b1f1f}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1f2328;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.on{opacity:.95;transform:translate(-50%,0)}
+  .k{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .k:last-child{border:0}
+  .k span:first-child{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>京东 CK 提取器</h1>
+  <p class="lead">手机上一步取出 cookie，粘进青龙即可。<b>CK 就是登录凭证，拿到别外传。</b></p>
+
+  <div class="card">
+    <h2><span class="num">1</span>复制这段代码</h2>
+    <div class="codebox" id="bm"></div>
+    <button class="btn" onclick="copyBM()">复制这段代码</button>
+    <div class="meta">这段代码的作用：在京东页面里把 cookie 全选弹出来，方便你复制。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>存成手机书签</h2>
+    <ol>
+      <li>用手机浏览器打开 <code>m.jd.com</code> 并<b>登录</b>（已登录就跳过）。</li>
+      <li>把这页<b>收藏成书签</b>（名称随便，如 <code>取CK</code>）。</li>
+      <li>到书签列表里<b>编辑刚才那条书签</b>，把“网址/URL”整段删掉，粘贴第 1 步复制的代码，保存。</li>
+    </ol>
+    <div class="tip" style="margin-top:10px">安卓 Chrome / 夸克 / 华为浏览器都可以编辑书签网址；iPhone 的 Safari 在「书签 → 编辑」里同样能改网址。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>在京东页面点这本书签</h2>
+    <ol>
+      <li>回到 <code>m.jd.com</code>（保持登录状态）。</li>
+      <li>地址栏里搜 <code>取CK</code>，点开那条书签。</li>
+      <li>页面会弹出一大段 cookie，已自动全选：<b>复制</b>。</li>
+    </ol>
+    <div class="tip" style="margin-top:10px">点书签没反应？在地址栏<b>先手动敲</b> <code>java</code>，再粘贴剩余部分（浏览器会吞掉粘贴进来的 <code>javascript:</code> 前缀，这是安全机制）。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>粘回来，一键整理</h2>
+    <textarea id="raw" placeholder="把复制到的那段 cookie 粘到这里…"></textarea>
+    <button class="btn" onclick="parse()">提取 pt_key / pt_pin</button>
+    <div class="out" id="out"></div>
+    <div id="meta" class="meta"></div>
+    <button class="btn" id="btnCopyOut" style="display:none" onclick="copyOut()">复制标准格式（粘到青龙）</button>
+  </div>
+
+  <div class="card">
+    <h2>青龙里怎么填</h2>
+    <div class="k"><span>变量名</span><b>JD_COOKIE</b></div>
+    <div class="k"><span>值</span><b>pt_key=…;pt_pin=…;</b></div>
+    <div class="k"><span>多个账号</span><b>每个账号一行</b></div>
+    <div class="k"><span>状态</span><b>必须是「启用」</b></div>
+    <p class="tip red" style="margin-top:12px">上次任务全部报「CK 已失效」，真正的原因就是这条 JD_COOKIE 被改成了<b>禁用</b>，任务根本拿不到 cookie。填好值后记得把开关打开。</p>
+  </div>
+
+  <div class="card">
+    <h2>没有手机也行：电脑取更快</h2>
+    <ol>
+      <li>电脑浏览器登录 <code>www.jd.com</code>。</li>
+      <li>按 <code>F12</code> 打开开发者工具，切到 <b>Console（控制台）</b>。</li>
+      <li>粘贴第 1 步那段代码，回车；把弹出的 cookie 复制走。</li>
+    </ol>
+    <div class="meta">pt_key 一般 60 多个字符，太短就是没登录成功；pt_pin 是账号名（网页里是编码过的，这里会帮你解码显示）。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var BM = "javascript:(function(){var c=document.cookie;if(c.indexOf('pt_key')<0){alert('没找到京东登录Cookie，请先在当前页面登录京东');return}var t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;left:0;top:0;width:100%;height:55%;z-index:2147483647;font-size:12px;padding:8px;box-sizing:border-box;border:3px solid #c62828;background:#fff;color:#111';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy')}catch(e){}(function(){var d=document.createElement('div');d.textContent='已全选（长度 '+c.length+'），长按可再复制';d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c62828;color:#fff;font-size:14px;text-align:center;z-index:2147483647';document.body.appendChild(d)})()})();";
+
+document.getElementById('bm').textContent = BM;
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1600)}
+
+function doCopy(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg)},function(){fallback(text,msg)});
+  }else{fallback(text,msg)}
+}
+function fallback(text,msg){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');toast(msg)}catch(e){toast('复制失败，请长按手动复制')}
+  document.body.removeChild(ta);
+}
+function copyBM(){doCopy(BM,'代码已复制，去书签里替换网址')}
+
+var CK='';
+function parse(){
+  var s=document.getElementById('raw').value||'';
+  s=s.replace(/\s+/g,' ');
+  var out=document.getElementById('out'), meta=document.getElementById('meta');
+  var mk=s.match(/pt_key\s*=\s*([^;\s]+)/i);
+  var mp=s.match(/pt_pin\s*=\s*([^;\s]+)/i);
+  if(!mk||!mp){
+    out.style.display='none';document.getElementById('btnCopyOut').style.display='none';
+    meta.innerHTML='<span style="color:#b42318">没找到 pt_key 或 pt_pin。确认粘的是完整 cookie（通常以 pt_key= 开头那一段）。</span>';
+    return;
+  }
+  var key=mk[1], pin=mp[1];
+  var pinDec=pin;
+  try{pinDec=decodeURIComponent(pin)}catch(e){}
+  CK='pt_key='+key+';pt_pin='+pin+';';
+  out.textContent=CK; out.style.display='block';
+  document.getElementById('btnCopyOut').style.display='flex';
+  var kshow=key.length>14?key.slice(0,6)+'…'+key.slice(-6):key;
+  meta.innerHTML='<div class="k"><span>账号 pt_pin</span><b>'+pinDec+'</b></div>'+
+    '<div class="k"><span>密钥 pt_key</span><b>'+kshow+'（'+key.length+' 位）</b></div>'+
+    '<div class="k"><span>体检</span><b style="color:'+(key.length>=40?'#1a7f37':'#b45309')+'">'+(key.length>=40?'长度正常':'偏短，可能没登录成功')+'</b></div>';
+}
+function copyOut(){
+  if(!CK){return}
+  doCopy(CK,'已复制，去青龙 JD_COOKIE 粘贴');
+}
+document.getElementById('raw').addEventListener('input',parse);
+</script>
+</body>
+</html>
