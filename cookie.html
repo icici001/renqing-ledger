@@ -55,6 +55,8 @@
   .pill.warn{color:var(--warn);background:var(--warnbg);border-color:var(--warnline)}
   .pill.gray{color:var(--sub);background:transparent;border-color:var(--line)}
   .acc .line{font:12px/1.5 var(--mono);color:var(--sub);word-break:break-all}
+  .pinin{width:100%;margin:2px 0 6px;border:1px solid var(--warnline);background:var(--warnbg);color:var(--ink);border-radius:9px;padding:9px 10px;font:13px var(--mono)}
+  .pinin::placeholder{color:var(--warn)}
   .hist{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
   .hist:last-child{border:0}
   .hist input{width:17px;height:17px;accent-color:var(--red);flex:0 0 auto}
@@ -120,6 +122,13 @@
       <div class="row">
         <button class="btn ghost" onclick="readClip()">📋 读剪贴板</button>
         <button class="btn" onclick="parse()">解析</button>
+      </div>
+      <div id="diag" class="meta"></div>
+      <div id="hint" class="tip bad" style="display:none;margin-top:8px">
+        没认出登录字段，常见原因：<br>
+        ① 没登录或登录已过期 —— 回 <code>m.jd.com</code> 确认是已登录状态再点书签；<br>
+        ② 点在别的页面上了（比如微信/支付宝里的内嵌浏览器），京东的 cookie 在那边拿不到；<br>
+        ③ 复制时被截断 —— 整段重新复制一次，或用「带回本页」书签省掉复制。
       </div>
       <div id="accs"></div>
       <div id="ops" style="display:none">
@@ -218,6 +227,14 @@
   }
 
   /* ---------- 解析 ---------- */
+  // 粘贴来源五花八门：中文输入法会把 ; 变成 ；，微信复制会夹零宽字符，先统一
+  function norm(s){
+    return String(s || '')
+      .replace(/[\u200b-\u200d\ufeff]/g, '')
+      .replace(/[；]/g, ';').replace(/[：]/g, ':').replace(/[，]/g, ',')
+      .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+      .replace(/\r\n?/g, '\n');
+  }
   function tokenize(s){
     var re = /(pt_key|pt_pin|wskey|\bpin)\s*[=:]\s*["']?([^;"'\s,&<]+)/gi, m, out = [];
     while((m = re.exec(s))) out.push({ k: m[1].toLowerCase(), v: m[2] });
@@ -226,7 +243,7 @@
   function decodePin(p){ try { return decodeURIComponent(p); } catch(e) { return p; } }
 
   function buildAccounts(text){
-    var s = String(text || '');
+    var s = norm(text);
     var toks = tokenize(s), accs = [], cur = null;
     function flush(){ if(cur && (cur.key || cur.wskey || cur.pin)) accs.push(cur); cur = null; }
     for(var i = 0; i < toks.length; i++){
@@ -234,7 +251,8 @@
       if(k === 'pt_key'){ if(cur && cur.key) flush(); cur = cur || {}; cur.key = v; }
       else if(k === 'wskey'){ if(cur && cur.wskey) flush(); cur = cur || {}; cur.wskey = v; }
       else {
-        if(cur && cur.pin && cur.pin !== v) flush();
+        // pt_pin 和 pin 都认，先到先得
+        if(cur && cur.pin) continue;
         cur = cur || {};
         cur.pin = v;
       }
@@ -244,13 +262,9 @@
     accs.forEach(function(a){
       a.key = a.key || ''; a.wskey = a.wskey || ''; a.pin = a.pin || '';
       if(!a.key && !a.wskey) return;
-      var id = a.pin + '|' + (a.key || a.wskey).slice(-8);
-      if(seen[id]) {
-        var old = res[seen[id] - 1];
-        old.key = old.key || a.key; old.wskey = old.wskey || a.wskey;
-        return;
-      }
-      seen[id] = res.length + 1;
+      var id = (a.key || a.wskey).slice(-10);
+      if(seen[id]) return;
+      seen[id] = 1;
       res.push(a);
     });
     return res;
@@ -268,12 +282,14 @@
   function render(){
     var box = $('accs'), ops = $('ops'), cnt = $('accCount');
     if(!accounts.length){ box.innerHTML = ''; ops.style.display = 'none'; cnt.textContent = '未识别'; return; }
-    cnt.textContent = accounts.length + ' 个账号';
+    var noPin = accounts.filter(function(a){ return !a.pin; }).length;
+    cnt.textContent = accounts.length + ' 个账号' + (noPin ? ' · ' + noPin + ' 个缺名字' : '');
     box.innerHTML = accounts.map(function(a, i){
-      var t = typeOf(a), pin = decodePin(a.pin) || '（无 pt_pin）';
+      var t = typeOf(a), pin = decodePin(a.pin);
       var keyShow = a.key ? (a.key.slice(0, 6) + '…' + a.key.slice(-6) + ' · ' + a.key.length + ' 位') : '—';
       return '<div class="acc">' +
-        '<div class="top"><span>' + esc(pin) + '</span><span class="pill ' + t.cls + '">' + t.text + '</span></div>' +
+        '<div class="top"><span>' + (pin ? esc(pin) : '还没名字') + '</span><span class="pill ' + t.cls + '">' + t.text + '</span></div>' +
+        (pin ? '' : '<input class="pinin" data-pin="' + i + '" placeholder="补一个账号名，例如 icici">') +
         '<div class="line">pt_key：' + esc(keyShow) + '</div>' +
         (a.wskey ? '<div class="line">wskey：' + esc(a.wskey.slice(0, 8) + '…' + a.wskey.slice(-6)) + '</div>' : '') +
         '<div class="line">' + esc(t.note) + '</div>' +
@@ -285,6 +301,12 @@
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
+  $('accs').addEventListener('input', function(e){
+    var inp = e.target.closest('input[data-pin]');
+    if(!inp) return;
+    var a = accounts[+inp.dataset.pin];
+    if(a) a.pin = inp.value.trim();
+  });
   $('accs').addEventListener('click', function(e){
     var b = e.target.closest('button[data-copy]');
     if(!b) return;
@@ -294,18 +316,35 @@
     else doCopy(wskOf(a), 'WSCK 已复制');
   });
 
+  function diag(text){
+    var s = norm(text), n = s.length;
+    var c = { 'pt_key': 0, 'pt_pin': 0, 'wskey': 0, 'pin': 0 };
+    tokenize(s).forEach(function(t){ c[t.k] = (c[t.k] || 0) + 1; });
+    var parts = [];
+    ['pt_key', 'pt_pin', 'wskey', 'pin'].forEach(function(k){
+      if(c[k]) parts.push(k + '×' + c[k]);
+    });
+    return '文本 ' + n + ' 字 ｜ 识别到：' + (parts.length ? parts.join('、') : '什么都没有');
+  }
+
   function parse(){
     var text = $('raw').value || '';
     accounts = buildAccounts(text);
     render();
+    $('diag').textContent = text ? diag(text) : '';
     if(!accounts.length){
-      toast('没找到 pt_key / pt_pin / wskey');
+      $('hint').style.display = text ? 'block' : 'none';
+      toast('没认出 pt_key / pt_pin / wskey');
     } else {
-      toast('识别到 ' + accounts.length + ' 个账号');
+      $('hint').style.display = 'none';
+      var noPin = accounts.filter(function(a){ return !a.pin; }).length;
+      toast(noPin ? '识别到 ' + accounts.length + ' 个账号，有 ' + noPin + ' 个缺账号名，补上就能复制' : '识别到 ' + accounts.length + ' 个账号');
     }
   }
 
   function copyKind(kind){
+    var miss = accounts.filter(function(a){ return !decodePin(a.pin).trim(); });
+    if(miss.length){ toast('先给没名字的账号填上账号名'); return; }
     var list = accounts.map(function(a){ return kind === 'ck' ? ckOf(a) : wskOf(a); }).filter(Boolean);
     if(!list.length){ toast(kind === 'ck' ? '没有可用的 pt_key' : '没有抓到 wskey，需在京东页面重新取一次'); return; }
     doCopy(list.join('\n'), (kind === 'ck' ? 'JD_COOKIE' : 'JD_WSCK') + ' 已复制，粘进青龙变量值');
@@ -330,8 +369,9 @@
     renderHist();
   }
   function saveHist(){
-    if(!accounts.length){ toast('先解析出账号'); return; }
-    accounts.forEach(function(a){
+    var ready = accounts.filter(function(a){ return decodePin(a.pin).trim(); });
+    if(!ready.length){ toast(accounts.length ? '先给账号补上名字' : '先解析出账号'); return; }
+    ready.forEach(function(a){
       var rec = {
         pin: a.pin, key: a.key || '', wskey: a.wskey || '',
         type: typeOf(a).text,
