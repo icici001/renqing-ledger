@@ -141,24 +141,7 @@
   </div>
 
   <div class="card">
-    <h2><span class="num">5</span>扫码取 CK<span class="tag">在家网络</span></h2>
-    <div class="body">
-      <ol>
-        <li>打开扫码页，页面会出现一张京东登录二维码。</li>
-        <li>手机<b>京东 APP</b>「扫一扫」，手机上点「确认登录」。</li>
-        <li>页面自动拿到 CK，点「写入青龙」直接覆盖 JD_COOKIE，连复制粘贴都省了。</li>
-      </ol>
-      <div class="field"><input id="qrsrv" placeholder="http://192.168.2.15:5720"></div>
-      <div class="row">
-        <button class="btn ghost slim" onclick="saveQr()">保存地址</button>
-        <button class="btn slim" onclick="openQr()">打开扫码页</button>
-      </div>
-      <p class="tip gray" style="margin-top:10px">扫码走的是网页登录，只能拿到 <b>pt_key</b>；wskey 是 APP 端凭证，扫不出来。需要 wskey 的继续用上面的书签办法。</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="num">6</span>账号记录<span class="tag" id="histCount">0 条</span></h2>
+    <h2><span class="num">5</span>账号记录<span class="tag" id="histCount">0 条</span></h2>
     <div class="body">
       <div id="hist"><div class="empty">还没有记录。解析成功后点「存入账号记录」。</div></div>
       <div class="row">
@@ -174,7 +157,7 @@
   </div>
 
   <div class="card">
-    <h2><span class="num">7</span>填进青龙<span class="tag">3 行搞定</span></h2>
+    <h2><span class="num">6</span>填进青龙<span class="tag">3 行搞定</span></h2>
     <div class="body">
       <div class="k"><span>变量名</span><b>JD_COOKIE</b></div>
       <div class="k"><span>值</span><b>pt_key=…;pt_pin=…;</b></div>
@@ -193,7 +176,7 @@
   </div>
 
   <div class="card">
-    <h2><span class="num">8</span>没手机？电脑更快</h2>
+    <h2><span class="num">7</span>没手机？电脑更快</h2>
     <div class="body">
       <ol>
         <li>电脑浏览器登录 <code>www.jd.com</code>。</li>
@@ -452,20 +435,6 @@
   function loadQl(){
     var v = localStorage.getItem(LS_QL) || 'http://192.168.2.15:5700';
     $('ql').value = v;
-    var q = localStorage.getItem('jdck_qr_url') || 'http://192.168.2.15:5720';
-    $('qrsrv').value = q;
-  }
-  function saveQr(){
-    var v = ($('qrsrv').value || '').trim().replace(/\/+$/, '');
-    if(v && !/^https?:\/\//.test(v)) v = 'http://' + v;
-    if(!v){ toast('先填地址'); return; }
-    localStorage.setItem('jdck_qr_url', v); $('qrsrv').value = v; toast('地址已保存');
-  }
-  function openQr(){
-    var v = ($('qrsrv').value || '').trim().replace(/\/+$/, '');
-    if(!v) v = 'http://192.168.2.15:5720';
-    if(!/^https?:\/\//.test(v)) v = 'http://' + v;
-    window.open(v, '_blank');
   }
   function saveQl(){
     var v = ($('ql').value || '').trim().replace(/\/+$/, '');
@@ -489,7 +458,7 @@
   window.saveHist = saveHist; window.copySelected = copySelected;
   window.exportHist = exportHist; window.clearHist = clearHist;
   window.saveQl = saveQl; window.openQl = openQl;
-  window.saveQr = saveQr; window.openQr = openQr;
+
 
   $('raw').addEventListener('input', function(){
     if(($('raw').value || '').length > 20) parse();
