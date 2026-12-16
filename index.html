@@ -489,7 +489,9 @@ function repairFromSeed(list){
   return n;
 }
 /* ---------- 本地服务模式（exe 启动时走这里：数据存 exe 同目录） ---------- */
-const IS_SERVER = location.protocol === 'http:' || location.protocol === 'https:';
+const IS_LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
+const IS_SERVER = (location.protocol === 'http:' || location.protocol === 'https:') && IS_LOCAL_HOST;
+const IS_WEB = !IS_SERVER && (location.protocol === 'http:' || location.protocol === 'https:');   // 部署在 GitHub Pages 等在线空间时
 function serverGet(){
   try{
     const x = new XMLHttpRequest();
@@ -1181,6 +1183,11 @@ function renderBar(){
     bar.innerHTML = `<span class="dot"></span><span class="tx">已自动保存到程序同目录的 <b>${FN}</b>${lastWriteTs?' · '+new Date(lastWriteTs).toLocaleTimeString('zh-CN',{hour12:false})+' 写入':''}${cloudNote()}</span>`;
     return;
   }
+  if(fsState === 'web'){
+    bar.className = 'savebar on ok';
+    bar.innerHTML = `<span class="dot"></span><span class="tx">已自动保存到本浏览器${lastWriteTs?' · '+new Date(lastWriteTs).toLocaleTimeString('zh-CN',{hour12:false})+' 写入':''} · 换设备请用「⋯」导出 JSON 再导入</span>`;
+    return;
+  }
   if(fsState === 'unsupported'){
     bar.className = 'savebar on bad';
     bar.innerHTML = `<span class="dot"></span><span class="tx">当前浏览器不能写文件夹（Firefox / Safari 不支持），请用 <b>Chrome / Edge</b> 打开本页，或在 ⋯ 里备份 JSON。</span>`;
@@ -1305,9 +1312,10 @@ records = load();render();
   setView(['settle','detail','stat'].includes(h) ? h : 'settle');
 })();
 if(IS_SERVER) fsState = 'server';
+else if(IS_WEB) fsState = 'web';
 else if(!window.showDirectoryPicker) fsState = 'unsupported';
 renderBar();
-if(IS_SERVER){ serverPost(records); nasLoad(); } else { restoreDir(); nasLoad(); }
+if(IS_SERVER){ serverPost(records); nasLoad(); } else if(IS_WEB){ renderBar(); nasLoad(); } else { restoreDir(); nasLoad(); }
 
 /* ---------- 离开页面：先存本地，再提醒网盘 ---------- */
 window.addEventListener('beforeunload', e=>{
