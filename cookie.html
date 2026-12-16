@@ -3,147 +3,444 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c62828">
 <title>京东 CK 提取器 · 手机版</title>
 <style>
-  :root{--red:#c62828;--ink:#1f2328;--sub:#6b7280;--line:#e6e8eb;--bg:#f6f7f9;--ok:#1a7f37;--warn:#b45309}
+  :root{--red:#c62828;--red2:#a31f1f;--ink:#1f2328;--sub:#6b7280;--line:#e6e8eb;--bg:#f5f6f8;--card:#fff;
+        --ok:#1a7f37;--okbg:#f2faf4;--okline:#cfe8d8;--warn:#b45309;--warnbg:#fff8ec;--warnline:#f3dfb8;
+        --bad:#b42318;--badbg:#fdf1f1;--badline:#f2c9c9;--mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e6e8eb;--sub:#9aa2ab;--line:#2d3339;--bg:#14171a;--card:#1b1f23;
+          --okbg:#132018;--okline:#22452f;--warnbg:#241c10;--warnline:#4a3618;--badbg:#261315;--badline:#4a2226}
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 14px 40px}
-  .wrap{max-width:640px;margin:0 auto}
-  h1{font-size:20px;margin:6px 0 4px}
-  .lead{color:var(--sub);font-size:14px;margin:0 0 16px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;margin-bottom:14px}
-  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;padding:14px 14px 56px}
+  .wrap{max-width:660px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto}
+  h1{font-size:19px;margin:0}
+  .lead{color:var(--sub);font-size:13.5px;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .card h2 .tag{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub)}
   .num{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .body.hide{display:none}
   ol,ul{margin:0;padding-left:20px}
-  li{margin:6px 0;font-size:14.5px}
-  code{background:#f1f2f4;border-radius:5px;padding:1px 5px;font-size:13px;word-break:break-all}
-  .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-radius:11px;padding:13px 14px;font-size:15.5px;font-weight:600;background:var(--red);color:#fff;margin-top:10px;cursor:pointer}
-  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .btn:active{transform:scale(.99)}
-  .codebox{background:#fbfbfc;border:1px dashed #d6d9dd;border-radius:10px;padding:10px;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#33383d;max-height:120px;overflow:auto;word-break:break-all}
-  textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:11px;padding:11px;font:13px/1.6 ui-monospace,Consolas,monospace;resize:vertical;background:#fbfbfc}
-  .out{background:#f7fbf8;border:1px solid #cfe8d8;border-radius:11px;padding:11px;font:14px/1.7 ui-monospace,Consolas,monospace;word-break:break-all;color:#14532d;margin-top:10px;display:none}
-  .meta{font-size:13px;color:var(--sub);margin-top:8px}
-  .meta b{color:var(--ink)}
-  .tip{background:#fff8ec;border:1px solid #f3dfb8;color:#7c4a03;border-radius:11px;padding:11px 12px;font-size:13.5px;line-height:1.6}
-  .tip.red{background:#fdf1f1;border-color:#f2c9c9;color:#8b1f1f}
-  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1f2328;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
-  .toast.on{opacity:.95;transform:translate(-50%,0)}
-  .k{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  li{margin:6px 0;font-size:14px}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:11px;padding:13px 14px;font-size:15px;font-weight:600;background:var(--red);color:#fff;margin-top:9px;cursor:pointer;font-family:inherit}
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.slim{padding:9px 12px;font-size:13.5px;font-weight:500;margin-top:0}
+  .row{display:flex;gap:8px;margin-top:9px}
+  .row .btn{margin-top:0}
+  .codebox{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font:12px/1.6 var(--mono);color:var(--sub);max-height:108px;overflow:auto;word-break:break-all}
+  textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:11px;padding:11px;font:13px/1.6 var(--mono);resize:vertical;background:var(--bg);color:var(--ink)}
+  textarea:focus{outline:2px solid rgba(198,40,40,.25);border-color:var(--red)}
+  .tip{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warn);border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.6}
+  .tip.bad{background:var(--badbg);border-color:var(--badline);color:var(--bad)}
+  .tip.ok{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+  .tip.gray{background:var(--bg);border-color:var(--line);color:var(--sub)}
+  .meta{font-size:12.5px;color:var(--sub);margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#111418;color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;transition:.22s;pointer-events:none;z-index:99;max-width:88vw;text-align:center}
+  .toast.on{opacity:.96;transform:translate(-50%,0)}
+  .k{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
   .k:last-child{border:0}
-  .k span:first-child{color:var(--sub)}
+  .k span:first-child{color:var(--sub);flex:0 0 auto}
+  .k b{text-align:right;word-break:break-all;font-weight:600}
+  .acc{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-top:9px;background:var(--bg)}
+  .acc .top{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin-bottom:4px}
+  .pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid transparent}
+  .pill.ok{color:var(--ok);background:var(--okbg);border-color:var(--okline)}
+  .pill.warn{color:var(--warn);background:var(--warnbg);border-color:var(--warnline)}
+  .pill.gray{color:var(--sub);background:transparent;border-color:var(--line)}
+  .acc .line{font:12px/1.5 var(--mono);color:var(--sub);word-break:break-all}
+  .hist{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .hist:last-child{border:0}
+  .hist input{width:17px;height:17px;accent-color:var(--red);flex:0 0 auto}
+  .hist .info{flex:1;min-width:0}
+  .hist .info b{display:block;font-size:13.5px;word-break:break-all}
+  .hist .info small{color:var(--sub);font-size:11.5px}
+  .hist .del{color:var(--bad);font-size:12.5px;background:none;border:0;padding:6px;cursor:pointer}
+  .empty{color:var(--sub);font-size:13px;text-align:center;padding:14px 0}
+  .field{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .field input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px var(--mono);background:var(--bg);color:var(--ink)}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:18px;line-height:1.7}
+  details{margin-top:8px}
+  summary{font-size:13px;color:var(--sub);cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>京东 CK 提取器</h1>
-  <p class="lead">手机上一步取出 cookie，粘进青龙即可。<b>CK 就是登录凭证，拿到别外传。</b></p>
+  <header><div class="logo">CK</div><h1>京东 CK 提取器</h1></header>
+  <p class="lead">点书签 → 自动带回本页 → 一键复制成青龙要的格式。<b>全程本地处理，不经任何服务器。</b></p>
 
   <div class="card">
-    <h2><span class="num">1</span>复制这段代码</h2>
-    <div class="codebox" id="bm"></div>
-    <button class="btn" onclick="copyBM()">复制这段代码</button>
-    <div class="meta">这段代码的作用：在京东页面里把 cookie 全选弹出来，方便你复制。</div>
+    <h2><span class="num">1</span>复制书签代码<span class="tag">自动带回</span></h2>
+    <div class="body">
+      <div class="codebox" id="bm"></div>
+      <button class="btn" onclick="copyBM()">复制「带回本页」书签代码</button>
+      <p class="meta">装好后在京东页面点它，会把你手机上的 cookie 直接送到这个页面并自动解析，省掉手动复制粘贴。</p>
+      <details>
+        <summary>装不上 / 想用老的弹出式代码</summary>
+        <div class="codebox" id="bm2" style="margin-top:8px"></div>
+        <button class="btn ghost slim" style="margin-top:8px" onclick="copyBM2()">复制「弹出式」代码</button>
+      </details>
+    </div>
   </div>
 
   <div class="card">
-    <h2><span class="num">2</span>存成手机书签</h2>
-    <ol>
-      <li>用手机浏览器打开 <code>m.jd.com</code> 并<b>登录</b>（已登录就跳过）。</li>
-      <li>把这页<b>收藏成书签</b>（名称随便，如 <code>取CK</code>）。</li>
-      <li>到书签列表里<b>编辑刚才那条书签</b>，把“网址/URL”整段删掉，粘贴第 1 步复制的代码，保存。</li>
-    </ol>
-    <div class="tip" style="margin-top:10px">安卓 Chrome / 夸克 / 华为浏览器都可以编辑书签网址；iPhone 的 Safari 在「书签 → 编辑」里同样能改网址。</div>
+    <h2><span class="num">2</span>存成手机书签<span class="tag">安卓 / iPhone</span></h2>
+    <div class="body">
+      <ol>
+        <li>手机浏览器打开 <code>m.jd.com</code> 并<b>登录</b>（已登录跳过）。</li>
+        <li>把这页<b>收藏成书签</b>，名字随意，例如 <code>取CK</code>。</li>
+        <li>到书签列表<b>编辑这条书签</b>，把「网址/URL」整段删掉，粘贴第 1 步复制的代码，保存。</li>
+      </ol>
+      <div class="tip" style="margin-top:10px">安卓 Chrome / 夸克 / 华为 / 小米浏览器都能编辑书签网址；iPhone 的 Safari 在「书签 → 编辑」里同样能改。</div>
+    </div>
   </div>
 
   <div class="card">
-    <h2><span class="num">3</span>在京东页面点这本书签</h2>
-    <ol>
-      <li>回到 <code>m.jd.com</code>（保持登录状态）。</li>
-      <li>地址栏里搜 <code>取CK</code>，点开那条书签。</li>
-      <li>页面会弹出一大段 cookie，已自动全选：<b>复制</b>。</li>
-    </ol>
-    <div class="tip" style="margin-top:10px">点书签没反应？在地址栏<b>先手动敲</b> <code>java</code>，再粘贴剩余部分（浏览器会吞掉粘贴进来的 <code>javascript:</code> 前缀，这是安全机制）。</div>
+    <h2><span class="num">3</span>在京东页面点书签<span class="tag">自动回来</span></h2>
+    <div class="body">
+      <ol>
+        <li>回到 <code>m.jd.com</code>，保持登录。</li>
+        <li>地址栏输入 <code>取CK</code>，点开那条书签。</li>
+        <li>浏览器会跳到本页，<b>结果已经在下面了</b>，直接点复制。</li>
+      </ol>
+      <div class="tip" style="margin-top:10px">点了没反应？在地址栏<b>先手敲</b> <code>java</code> 再粘贴剩余部分——浏览器会吞掉粘贴进来的 <code>javascript:</code> 前缀，这是安全机制。</div>
+    </div>
   </div>
 
   <div class="card">
-    <h2><span class="num">4</span>粘回来，一键整理</h2>
-    <textarea id="raw" placeholder="把复制到的那段 cookie 粘到这里…"></textarea>
-    <button class="btn" onclick="parse()">提取 pt_key / pt_pin</button>
-    <div class="out" id="out"></div>
-    <div id="meta" class="meta"></div>
-    <button class="btn" id="btnCopyOut" style="display:none" onclick="copyOut()">复制标准格式（粘到青龙）</button>
+    <h2><span class="num">4</span>提取结果<span class="tag" id="accCount">未识别</span></h2>
+    <div class="body">
+      <textarea id="raw" placeholder="粘贴 cookie 自动解析；也可以直接点下面「读剪贴板」"></textarea>
+      <div class="row">
+        <button class="btn ghost" onclick="readClip()">📋 读剪贴板</button>
+        <button class="btn" onclick="parse()">解析</button>
+      </div>
+      <div id="accs"></div>
+      <div id="ops" style="display:none">
+        <button class="btn" onclick="copyKind('ck')">复制 JD_COOKIE</button>
+        <button class="btn ghost" onclick="copyKind('wsk')">复制 JD_WSCK</button>
+        <button class="btn ghost" onclick="saveHist()">存入账号记录</button>
+      </div>
+      <p class="meta">多个账号会自动分行，直接整段粘进青龙变量值即可。</p>
+    </div>
   </div>
 
   <div class="card">
-    <h2>青龙里怎么填</h2>
-    <div class="k"><span>变量名</span><b>JD_COOKIE</b></div>
-    <div class="k"><span>值</span><b>pt_key=…;pt_pin=…;</b></div>
-    <div class="k"><span>多个账号</span><b>每个账号一行</b></div>
-    <div class="k"><span>状态</span><b>必须是「启用」</b></div>
-    <p class="tip red" style="margin-top:12px">上次任务全部报「CK 已失效」，真正的原因就是这条 JD_COOKIE 被改成了<b>禁用</b>，任务根本拿不到 cookie。填好值后记得把开关打开。</p>
+    <h2><span class="num">5</span>账号记录<span class="tag" id="histCount">0 条</span></h2>
+    <div class="body">
+      <div id="hist"><div class="empty">还没有记录。解析成功后点「存入账号记录」。</div></div>
+      <div class="row">
+        <button class="btn ghost slim" onclick="copySelected('ck')">复制勾选的 CK</button>
+        <button class="btn ghost slim" onclick="copySelected('wsk')">复制的 WSCK</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost slim" onclick="exportHist()">导出 JSON</button>
+        <button class="btn ghost slim" onclick="clearHist()">清空</button>
+      </div>
+      <p class="meta">存在本机浏览器里，卸载/清缓存会丢；重要账号请顺手导出备份。</p>
+    </div>
   </div>
 
   <div class="card">
-    <h2>没有手机也行：电脑取更快</h2>
-    <ol>
-      <li>电脑浏览器登录 <code>www.jd.com</code>。</li>
-      <li>按 <code>F12</code> 打开开发者工具，切到 <b>Console（控制台）</b>。</li>
-      <li>粘贴第 1 步那段代码，回车；把弹出的 cookie 复制走。</li>
-    </ol>
-    <div class="meta">pt_key 一般 60 多个字符，太短就是没登录成功；pt_pin 是账号名（网页里是编码过的，这里会帮你解码显示）。</div>
+    <h2><span class="num">6</span>填进青龙<span class="tag">3 行搞定</span></h2>
+    <div class="body">
+      <div class="k"><span>变量名</span><b>JD_COOKIE</b></div>
+      <div class="k"><span>值</span><b>pt_key=…;pt_pin=…;</b></div>
+      <div class="k"><span>多账号</span><b>每个账号一行（或 &amp; 连接）</b></div>
+      <div class="k"><span>状态</span><b>必须是「启用」</b></div>
+      <div class="field">
+        <input id="ql" placeholder="http://192.168.2.15:5700">
+      </div>
+      <div class="row">
+        <button class="btn ghost slim" onclick="saveQl()">保存地址</button>
+        <button class="btn slim" onclick="openQl()">打开青龙 · 环境变量</button>
+      </div>
+      <p class="tip gray" style="margin-top:10px">改了 CK 记得点一下「保存」；青龙不会自动重读。</p>
+      <div class="tip bad" style="margin-top:10px">看到任务全报「CK 已失效」，先检查这条 JD_COOKIE 是不是被改成了<b>禁用</b>——开关关着，任务根本拿不到 cookie。</div>
+    </div>
   </div>
+
+  <div class="card">
+    <h2><span class="num">7</span>没手机？电脑更快</h2>
+    <div class="body">
+      <ol>
+        <li>电脑浏览器登录 <code>www.jd.com</code>。</li>
+        <li>按 <code>F12</code> → <b>Console 控制台</b>。</li>
+        <li>粘贴第 1 步那段代码（把开头的 <code>javascript:</code> 去掉），回车，cookie 会直接显示并可复制。</li>
+      </ol>
+      <p class="meta">判断标准：pt_key 正常 60 多位；开头是 <code>app_open</code> 的属于 wskey 换出来的，部分京豆接口不认，见下方说明。</p>
+    </div>
+  </div>
+
+  <footer>
+    页面不联网、不上传任何数据 · 想部署到自己 NAS 也行<br>
+    用「读剪贴板」需要 https 或 localhost，本地 file:// 打开时请手动粘贴
+  </footer>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-var BM = "javascript:(function(){var c=document.cookie;if(c.indexOf('pt_key')<0){alert('没找到京东登录Cookie，请先在当前页面登录京东');return}var t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;left:0;top:0;width:100%;height:55%;z-index:2147483647;font-size:12px;padding:8px;box-sizing:border-box;border:3px solid #c62828;background:#fff;color:#111';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy')}catch(e){}(function(){var d=document.createElement('div');d.textContent='已全选（长度 '+c.length+'），长按可再复制';d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c62828;color:#fff;font-size:14px;text-align:center;z-index:2147483647';document.body.appendChild(d)})()})();";
+(function(){
+  'use strict';
+  var BACK_URL = location.origin + location.pathname;
+  var BM_BACK = "javascript:(function(){try{var c=document.cookie||'';if(!/pt_key|wskey/.test(c)){if(!confirm('这页没读到京东登录 cookie（可能未登录或不是京东页面），仍然带回当前内容吗？'))return}location.href='"+BACK_URL+"#'+encodeURIComponent(c)}catch(e){alert('读取失败：'+e)}})();";
+  var BM_POP = "javascript:(function(){var c=document.cookie;if(c.indexOf('pt_key')<0){alert('没找到京东登录Cookie，请先在当前页面登录京东');return}var t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;left:0;top:0;width:100%;height:55%;z-index:2147483647;font-size:12px;padding:8px;box-sizing:border-box;border:3px solid #c62828;background:#fff;color:#111';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy')}catch(e){}(function(){var d=document.createElement('div');d.textContent='已全选（长度 '+c.length+'），长按可再复制';d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:12px;background:#c62828;color:#fff;font-size:14px;text-align:center;z-index:2147483647';document.body.appendChild(d)})()})();";
 
-document.getElementById('bm').textContent = BM;
+  var LS_HIST = 'jdck_hist_v2', LS_QL = 'jdck_ql_url';
+  var accounts = [], hist = [];
 
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1600)}
-
-function doCopy(text,msg){
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){toast(msg)},function(){fallback(text,msg)});
-  }else{fallback(text,msg)}
-}
-function fallback(text,msg){
-  var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
-  document.body.appendChild(ta);ta.focus();ta.select();
-  try{document.execCommand('copy');toast(msg)}catch(e){toast('复制失败，请长按手动复制')}
-  document.body.removeChild(ta);
-}
-function copyBM(){doCopy(BM,'代码已复制，去书签里替换网址')}
-
-var CK='';
-function parse(){
-  var s=document.getElementById('raw').value||'';
-  s=s.replace(/\s+/g,' ');
-  var out=document.getElementById('out'), meta=document.getElementById('meta');
-  var mk=s.match(/pt_key\s*=\s*([^;\s]+)/i);
-  var mp=s.match(/pt_pin\s*=\s*([^;\s]+)/i);
-  if(!mk||!mp){
-    out.style.display='none';document.getElementById('btnCopyOut').style.display='none';
-    meta.innerHTML='<span style="color:#b42318">没找到 pt_key 或 pt_pin。确认粘的是完整 cookie（通常以 pt_key= 开头那一段）。</span>';
-    return;
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 1700);
   }
-  var key=mk[1], pin=mp[1];
-  var pinDec=pin;
-  try{pinDec=decodeURIComponent(pin)}catch(e){}
-  CK='pt_key='+key+';pt_pin='+pin+';';
-  out.textContent=CK; out.style.display='block';
-  document.getElementById('btnCopyOut').style.display='flex';
-  var kshow=key.length>14?key.slice(0,6)+'…'+key.slice(-6):key;
-  meta.innerHTML='<div class="k"><span>账号 pt_pin</span><b>'+pinDec+'</b></div>'+
-    '<div class="k"><span>密钥 pt_key</span><b>'+kshow+'（'+key.length+' 位）</b></div>'+
-    '<div class="k"><span>体检</span><b style="color:'+(key.length>=40?'#1a7f37':'#b45309')+'">'+(key.length>=40?'长度正常':'偏短，可能没登录成功')+'</b></div>';
-}
-function copyOut(){
-  if(!CK){return}
-  doCopy(CK,'已复制，去青龙 JD_COOKIE 粘贴');
-}
-document.getElementById('raw').addEventListener('input',parse);
+  function doCopy(text, msg){
+    if(!text) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(msg); }, function(){ fallback(text, msg); });
+    } else { fallback(text, msg); }
+  }
+  function fallback(text, msg){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch(e) { toast('复制失败，请长按手动复制'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 解析 ---------- */
+  function tokenize(s){
+    var re = /(pt_key|pt_pin|wskey|\bpin)\s*[=:]\s*["']?([^;"'\s,&<]+)/gi, m, out = [];
+    while((m = re.exec(s))) out.push({ k: m[1].toLowerCase(), v: m[2] });
+    return out;
+  }
+  function decodePin(p){ try { return decodeURIComponent(p); } catch(e) { return p; } }
+
+  function buildAccounts(text){
+    var s = String(text || '');
+    var toks = tokenize(s), accs = [], cur = null;
+    function flush(){ if(cur && (cur.key || cur.wskey || cur.pin)) accs.push(cur); cur = null; }
+    for(var i = 0; i < toks.length; i++){
+      var k = toks[i].k, v = toks[i].v;
+      if(k === 'pt_key'){ if(cur && cur.key) flush(); cur = cur || {}; cur.key = v; }
+      else if(k === 'wskey'){ if(cur && cur.wskey) flush(); cur = cur || {}; cur.wskey = v; }
+      else {
+        if(cur && cur.pin && cur.pin !== v) flush();
+        cur = cur || {};
+        cur.pin = v;
+      }
+    }
+    flush();
+    var seen = {}, res = [];
+    accs.forEach(function(a){
+      a.key = a.key || ''; a.wskey = a.wskey || ''; a.pin = a.pin || '';
+      if(!a.key && !a.wskey) return;
+      var id = a.pin + '|' + (a.key || a.wskey).slice(-8);
+      if(seen[id]) {
+        var old = res[seen[id] - 1];
+        old.key = old.key || a.key; old.wskey = old.wskey || a.wskey;
+        return;
+      }
+      seen[id] = res.length + 1;
+      res.push(a);
+    });
+    return res;
+  }
+
+  function typeOf(a){
+    if(a.key && /^app_open/.test(a.key)) return { cls: 'warn', text: 'app_open', note: 'wskey 换来的 CK，部分京豆接口不认' };
+    if(a.key) return { cls: 'ok', text: '网页登录', note: '完整 pt_key，兼容性最好' };
+    return { cls: 'gray', text: '仅 wskey', note: '可交给 wskey 转换脚本换 CK' };
+  }
+
+  function ckOf(a){ return a.key ? ('pt_key=' + a.key + ';pt_pin=' + a.pin + ';') : ''; }
+  function wskOf(a){ return a.wskey ? ('pin=' + a.pin + ';wskey=' + a.wskey + ';') : ''; }
+
+  function render(){
+    var box = $('accs'), ops = $('ops'), cnt = $('accCount');
+    if(!accounts.length){ box.innerHTML = ''; ops.style.display = 'none'; cnt.textContent = '未识别'; return; }
+    cnt.textContent = accounts.length + ' 个账号';
+    box.innerHTML = accounts.map(function(a, i){
+      var t = typeOf(a), pin = decodePin(a.pin) || '（无 pt_pin）';
+      var keyShow = a.key ? (a.key.slice(0, 6) + '…' + a.key.slice(-6) + ' · ' + a.key.length + ' 位') : '—';
+      return '<div class="acc">' +
+        '<div class="top"><span>' + esc(pin) + '</span><span class="pill ' + t.cls + '">' + t.text + '</span></div>' +
+        '<div class="line">pt_key：' + esc(keyShow) + '</div>' +
+        (a.wskey ? '<div class="line">wskey：' + esc(a.wskey.slice(0, 8) + '…' + a.wskey.slice(-6)) + '</div>' : '') +
+        '<div class="line">' + esc(t.note) + '</div>' +
+        '<div class="row"><button class="btn ghost slim" data-copy="1" data-i="' + i + '" data-k="ck">复制 CK</button>' +
+        (a.wskey ? '<button class="btn ghost slim" data-copy="1" data-i="' + i + '" data-k="wsk">复制 WSCK</button>' : '') +
+        '</div></div>';
+    }).join('');
+    ops.style.display = 'block';
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  $('accs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-copy]');
+    if(!b) return;
+    var a = accounts[+b.dataset.i];
+    if(!a) return;
+    if(b.dataset.k === 'ck') doCopy(ckOf(a), 'CK 已复制');
+    else doCopy(wskOf(a), 'WSCK 已复制');
+  });
+
+  function parse(){
+    var text = $('raw').value || '';
+    accounts = buildAccounts(text);
+    render();
+    if(!accounts.length){
+      toast('没找到 pt_key / pt_pin / wskey');
+    } else {
+      toast('识别到 ' + accounts.length + ' 个账号');
+    }
+  }
+
+  function copyKind(kind){
+    var list = accounts.map(function(a){ return kind === 'ck' ? ckOf(a) : wskOf(a); }).filter(Boolean);
+    if(!list.length){ toast(kind === 'ck' ? '没有可用的 pt_key' : '没有抓到 wskey，需在京东页面重新取一次'); return; }
+    doCopy(list.join('\n'), (kind === 'ck' ? 'JD_COOKIE' : 'JD_WSCK') + ' 已复制，粘进青龙变量值');
+  }
+
+  /* ---------- 剪贴板 ---------- */
+  function readClip(){
+    if(!(navigator.clipboard && navigator.clipboard.readText)){
+      toast('这个浏览器不让读剪贴板，请长按输入框粘贴');
+      return;
+    }
+    navigator.clipboard.readText().then(function(t){
+      if(!t){ toast('剪贴板是空的'); return; }
+      $('raw').value = t;
+      parse();
+    }, function(){ toast('读取被拒绝，请长按输入框粘贴'); });
+  }
+
+  /* ---------- 账号记录 ---------- */
+  function loadHist(){
+    try { hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]') || []; } catch(e) { hist = []; }
+    renderHist();
+  }
+  function saveHist(){
+    if(!accounts.length){ toast('先解析出账号'); return; }
+    accounts.forEach(function(a){
+      var rec = {
+        pin: a.pin, key: a.key || '', wskey: a.wskey || '',
+        type: typeOf(a).text,
+        at: new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16),
+        sel: 1
+      };
+      var i = hist.findIndex(function(h){ return h.pin === rec.pin; });
+      if(i >= 0){ rec.sel = hist[i].sel === undefined ? 1 : hist[i].sel; hist[i] = rec; }
+      else hist.unshift(rec);
+    });
+    hist = hist.slice(0, 30);
+    localStorage.setItem(LS_HIST, JSON.stringify(hist));
+    renderHist(); toast('已存入账号记录');
+  }
+  function renderHist(){
+    var box = $('hist');
+    $('histCount').textContent = hist.length + ' 条';
+    if(!hist.length){ box.innerHTML = '<div class="empty">还没有记录。解析成功后点「存入账号记录」。</div>'; return; }
+    box.innerHTML = hist.map(function(h, i){
+      return '<div class="hist">' +
+        '<input type="checkbox" data-h="' + i + '"' + (h.sel === 0 ? '' : ' checked') + '>' +
+        '<div class="info"><b>' + esc(decodePin(h.pin) || '（无 pin）') + '</b>' +
+        '<small>' + esc(h.type || '') + ' · ' + esc(h.at || '') + (h.wskey ? ' · 含 wskey' : '') + '</small></div>' +
+        '<button class="del" data-del="' + i + '">删除</button></div>';
+    }).join('');
+  }
+  $('hist').addEventListener('click', function(e){
+    var del = e.target.closest('button[data-del]');
+    if(del){ hist.splice(+del.dataset.del, 1); localStorage.setItem(LS_HIST, JSON.stringify(hist)); renderHist(); return; }
+  });
+  $('hist').addEventListener('change', function(e){
+    var cb = e.target.closest('input[data-h]');
+    if(!cb) return;
+    hist[+cb.dataset.h].sel = cb.checked ? 1 : 0;
+    localStorage.setItem(LS_HIST, JSON.stringify(hist));
+  });
+  function copySelected(kind){
+    var list = hist.filter(function(h){ return h.sel !== 0; })
+      .map(function(h){ return kind === 'ck' ? (h.key ? 'pt_key=' + h.key + ';pt_pin=' + h.pin + ';' : '') : (h.wskey ? 'pin=' + h.pin + ';wskey=' + h.wskey + ';' : ''); })
+      .filter(Boolean);
+    if(!list.length){ toast('没有勾选可用的记录'); return; }
+    doCopy(list.join('\n'), '已复制 ' + list.length + ' 条');
+  }
+  function exportHist(){
+    if(!hist.length){ toast('还没有记录'); return; }
+    var blob = new Blob([JSON.stringify(hist, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jdck-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    toast('已导出');
+  }
+  function clearHist(){
+    if(!hist.length) return;
+    if(!confirm('清空全部账号记录？建议先导出备份。')) return;
+    hist = []; localStorage.setItem(LS_HIST, '[]'); renderHist(); toast('已清空');
+  }
+
+  /* ---------- 青龙地址 ---------- */
+  function loadQl(){
+    var v = localStorage.getItem(LS_QL) || 'http://192.168.2.15:5700';
+    $('ql').value = v;
+  }
+  function saveQl(){
+    var v = ($('ql').value || '').trim().replace(/\/+$/, '');
+    if(v && !/^https?:\/\//.test(v)) v = 'http://' + v;
+    if(!v){ toast('先填地址'); return; }
+    localStorage.setItem(LS_QL, v); $('ql').value = v; toast('地址已保存');
+  }
+  function openQl(){
+    var v = ($('ql').value || '').trim().replace(/\/+$/, '');
+    if(!v) v = 'http://192.168.2.15:5700';
+    if(!/^https?:\/\//.test(v)) v = 'http://' + v;
+    window.open(v + '/env', '_blank');
+  }
+
+  /* ---------- 初始化 ---------- */
+  $('bm').textContent = BM_BACK;
+  $('bm2').textContent = BM_POP;
+  window.copyBM = function(){ doCopy(BM_BACK, '已复制，去书签里替换网址'); };
+  window.copyBM2 = function(){ doCopy(BM_POP, '已复制备用代码'); };
+  window.parse = parse; window.copyKind = copyKind; window.readClip = readClip;
+  window.saveHist = saveHist; window.copySelected = copySelected;
+  window.exportHist = exportHist; window.clearHist = clearHist;
+  window.saveQl = saveQl; window.openQl = openQl;
+
+  $('raw').addEventListener('input', function(){
+    if(($('raw').value || '').length > 20) parse();
+  });
+
+  // 折叠区
+  document.querySelectorAll('.card h2').forEach(function(h){
+    var body = h.parentNode.querySelector('.body');
+    if(!body) return;
+    h.addEventListener('click', function(){ body.classList.toggle('hide'); });
+  });
+
+  loadHist(); loadQl();
+
+  // 书签带回来的 cookie
+  if(location.hash && location.hash.length > 3){
+    var payload = '';
+    try { payload = decodeURIComponent(location.hash.slice(1)); } catch(e) { payload = location.hash.slice(1); }
+    if(payload && payload.length > 10){
+      $('raw').value = payload;
+      parse();
+      try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+      if(accounts.length) toast('已自动识别，点下面按钮复制即可');
+    }
+  }
+})();
 </script>
 </body>
 </html>
